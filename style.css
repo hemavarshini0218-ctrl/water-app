@@ -1,0 +1,84 @@
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: 'Poppins', sans-serif;
+
+  /* Gradient background */
+  background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Glass Card */
+.card {
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 30px;
+  width: 300px;
+  text-align: center;
+
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Image Animation */
+.water-img {
+  width: 100px;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Floating effect */
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+
+h1 {
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+#count {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+/* Progress bar */
+.progress-container {
+  width: 100%;
+  height: 10px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+#progress {
+  height: 100%;
+  width: 0%;
+  background: #00c6ff;
+  border-radius: 10px;
+  transition: 0.4s;
+}
+
+/* Button */
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.3);
+  color: black;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Hover effect */
+button:hover {
+  transform: scale(1.1);
+  background: #00c6ff;
+  color: white;
+}

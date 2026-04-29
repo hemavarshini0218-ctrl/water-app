@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HydroAlert 💧</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --deep: #020b18;
+      --ocean: #0a2540;
+      --blue: #0e6bff;
+      --cyan: #00d4ff;
+      --glow: rgba(0, 212, 255, 0.25);
+      --text: #e8f4fd;
+      --muted: #7aadcc;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--deep);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,100,200,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(0,212,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(10,37,64,0.9) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating bubbles */
+    .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(0,212,255,0.3), rgba(0,100,255,0.05));
+      border: 1px solid rgba(0,212,255,0.15);
+      animation: floatUp linear infinite;
+    }
+    .bubble:nth-child(1)  { width:18px; height:18px; left:10%; animation-duration:9s;  animation-delay:0s; }
+    .bubble:nth-child(2)  { width:10px; height:10px; left:25%; animation-duration:13s; animation-delay:2s; }
+    .bubble:nth-child(3)  { width:24px; height:24px; left:40%; animation-duration:11s; animation-delay:4s; }
+    .bubble:nth-child(4)  { width:8px;  height:8px;  left:55%; animation-duration:8s;  animation-delay:1s; }
+    .bubble:nth-child(5)  { width:16px; height:16px; left:70%; animation-duration:14s; animation-delay:3s; }
+    .bubble:nth-child(6)  { width:12px; height:12px; left:85%; animation-duration:10s; animation-delay:5s; }
+    .bubble:nth-child(7)  { width:20px; height:20px; left:15%; animation-duration:12s; animation-delay:6s; }
+    .bubble:nth-child(8)  { width:6px;  height:6px;  left:60%; animation-duration:7s;  animation-delay:2s; }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) scale(0.5); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* HERO SECTION */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 50px 20px 20px;
+    }
+
+    .hero-img-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .hero-img-wrap img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(0,212,255,0.4);
+      box-shadow: 0 0 40px rgba(0,212,255,0.3), 0 0 80px rgba(0,100,255,0.15);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 40px rgba(0,212,255,0.3), 0 0 80px rgba(0,100,255,0.15); }
+      50% { box-shadow: 0 0 60px rgba(0,212,255,0.5), 0 0 120px rgba(0,100,255,0.25); }
+    }
+
+    .drop-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 15px rgba(0,212,255,0.5);
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 7vw, 4rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 60%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    /* MAIN CARD */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(10, 37, 64, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 28px;
+      padding: 32px 28px;
+      margin: 0 auto 24px;
+      max-width: 440px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* WATER BOTTLE VISUAL */
+    .bottle-section {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .bottle-wrap {
+      display: inline-block;
+      position: relative;
+    }
+
+    .bottle-img {
+      width: 80px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 12px;
+      opacity: 0.85;
+    }
+
+    /* GLASS TRACKER */
+    .glasses-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .glass-icon {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,212,255,0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-icon.filled {
+      background: linear-gradient(135deg, rgba(0,212,255,0.25), rgba(14,107,255,0.25));
+      border-color: rgba(0,212,255,0.5);
+      box-shadow: 0 0 12px rgba(0,212,255,0.2);
+    }
+
+    .glass-icon.filled::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,212,255,0.1), transparent);
+      border-radius: 8px;
+    }
+
+    /* PROGRESS */
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .progress-label span:first-child {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .progress-count {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .progress-count small {
+      font-size: 1rem;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 12px rgba(0,212,255,0.5);
+      width: 0%;
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--cyan);
+      font-weight: 500;
+      min-height: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    /* MAIN BUTTON */
+    .drink-btn {
+      width: 100%;
+      padding: 18px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 30px rgba(0,100,255,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .drink-btn::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .drink-btn:hover::before { transform: translateX(100%); }
+    .drink-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,100,255,0.5); }
+    .drink-btn:active { transform: translateY(0); }
+
+    /* GOAL SECTION */
+    .goal-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .goal-row label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .goal-row input {
+      width: 70px;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 10px;
+      color: var(--cyan);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .goal-row input:focus { border-color: var(--cyan); }
+
+    .set-btn {
+      flex: 1;
+      padding: 10px;
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.25);
+      border-radius: 10px;
+      color: var(--cyan);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .set-btn:hover { background: rgba(0,212,255,0.2); }
+
+    .reset-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .reset-btn:hover { border-color: rgba(255,100,100,0.3); color: #ff6b6b; }
+
+    /* REMINDER CARD */
+    .reminder-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(10, 37, 64, 0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0,212,255,0.1);
+      border-radius: 20px;
+      padding: 24px;
+      margin: 0 auto 40px;
+      max-width: 440px;
+      width: 90%;
+    }
+
+    .reminder-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+    }
+
+    .reminder-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .reminder-row select {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .reminder-row select option { background: #0a2540; }
+
+    .start-btn {
+      padding: 10px 18px;
+      background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(14,107,255,0.15));
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 10px;
+      color: var(--cyan);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .start-btn:hover { background: rgba(0,212,255,0.25); }
+
+    .stop-btn {
+      padding: 10px 18px;
+      background: rgba(255,100,100,0.08);
+      border: 1px solid rgba(255,100,100,0.2);
+      border-radius: 10px;
+      color: #ff6b6b;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .stop-btn:hover { background: rgba(255,100,100,0.15); }
+
+    #reminderStatus {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #43d98e;
+      min-height: 18px;
+    }
+
+    /* WATER IMAGES STRIP */
+    .water-strip {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 20px 30px;
+      scrollbar-width: none;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .water-strip::-webkit-scrollbar { display: none; }
+
+    .water-strip-item {
+      flex-shrink: 0;
+      width: 110px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(0,212,255,0.15);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s;
+    }
+
+    .water-strip-item:hover { transform: translateY(-4px); }
+
+    .water-strip-item img {
+      width: 100%;
+      height: 90px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .water-strip-item span {
+      display: block;
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding: 6px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(10,37,64,0.8);
+    }
+
+    /* RIPPLE EFFECT */
+    @keyframes ripple {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(4); opacity: 0; }
+    }
+
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(0,212,255,0.3);
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      animation: ripple 0.6s ease-out;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-img-wrap">
+      <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&q=80" alt="Water drop" />
+      <div class="drop-badge">💧</div>
+    </div>
+    <h1>HydroAlert</h1>
+    <p class="tagline">Stay Hydrated · Stay Alive</p>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+
+    <div class="goal-row">
+      <label>Daily Goal</label>
+      <input type="number" id="goalInput" value="8" min="1" max="20" />
+      <button class="set-btn" onclick="setGoal()">Set Goal</button>
+      <button class="reset-btn" onclick="resetProgress()">Reset</button>
+    </div>
+
+    <div class="progress-label">
+      <span>Today's Progress</span>
+      <span class="progress-count"><span id="current">0</span><small> / <span id="total">8</span> glasses</small></span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <p class="status-msg" id="message">Let's start drinking water! 💧</p>
+
+    <div class="glasses-grid" id="glassGrid"></div>
+
+    <button class="drink-btn" onclick="drinkWater(event)">
+      💧 &nbsp; Drank a Glass!
+    </button>
+
+  </div>
+
+  <!-- REMINDER CARD -->
+  <div class="reminder-card">
+    <p class="reminder-title">⏰ Smart Reminders</p>
+    <div class="reminder-row">
+      <select id="reminderInterval">
+        <option value="30">Every 30 min</option>
+        <option value="60">Every 1 hour</option>
+        <option value="90">Every 1.5 hrs</option>
+        <option value="120">Every 2 hours</option>
+      </select>
+      <button class="start-btn" onclick="startReminder()">Start</button>
+      <button class="stop-btn" onclick="stopReminder()">Stop</button>
+    </div>
+    <p id="reminderStatus"></p>
+  </div>
+
+  <!-- WATER IMAGE STRIP -->
+  <div class="water-strip">
+    <div class="water-strip-item">
+      <img src="https://images.unsplash.com/photo-1559839914-17aae19cec71?w=200&q=80" alt="Water" />
+      <span>Pure Water</span>
+    </div>
+    <div class="water-strip-item">
+      <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=200&q=80" alt="Drop" />
+      <span>Stay Fresh</span>
+    </div>
+    <div class="water-strip-item">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=80" alt="Ocean" />
+      <span>Ocean Life</span>
+    </div>
+    <div class="water-strip-item">
+      <img src="https://images.unsplash.com/photo-1470770903676-69b98201ea1c?w=200&q=80" alt="Lake" />
+      <span>Clear Lake</span>
+    </div>
+    <div class="water-strip-item">
+      <img src="https://images.unsplash.com/photo-1530569673472-307dc017a82d?w=200&q=80" alt="Splash" />
+      <span>Splash!</span>
+    </div>
+  </div>
+
+  <script>
+    let goal = 8;
+    let current = 0;
+    let reminderTimer = null;
+
+    window.onload = function () {
+      current = parseInt(localStorage.getItem("hydro_current")) || 0;
+      goal = parseInt(localStorage.getItem("hydro_goal")) || 8;
+      document.getElementById("goalInput").value = goal;
+      buildGrid();
+      updateUI();
+    };
+
+    function buildGrid() {
+      const grid = document.getElementById("glassGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < goal; i++) {
+        const div = document.createElement("div");
+        div.className = "glass-icon" + (i < current ? " filled" : "");
+        div.textContent = i < current ? "💧" : "🥛";
+        grid.appendChild(div);
+      }
+    }
+
+    function setGoal() {
+      goal = parseInt(document.getElementById("goalInput").value) || 8;
+      if (current > goal) current = goal;
+      localStorage.setItem("hydro_goal", goal);
+      localStorage.setItem("hydro_current", current);
+      buildGrid();
+      updateUI();
+    }
+
+    function drinkWater(e) {
+      if (current < goal) {
+        current++;
+        localStorage.setItem("hydro_current", current);
+        buildGrid();
+        updateUI();
+        // Ripple effect
+        if (e) {
+          const btn = e.currentTarget;
+          const ripple = document.createElement("span");
+          ripple.className = "ripple-effect";
+          ripple.style.left = (e.offsetX - 20) + "px";
+          ripple.style.top = (e.offsetY - 20) + "px";
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 700);
+        }
+      }
+    }
+
+    function resetProgress() {
+      current = 0;
+      localStorage.setItem("hydro_current", 0);
+      buildGrid();
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById("current").textContent = current;
+      document.getElementById("total").textContent = goal;
+      const percent = goal > 0 ? (current / goal) * 100 : 0;
+      document.getElementById("progressFill").style.width = percent + "%";
+
+      const msgs = [
+        "Let's start drinking water! 💧",
+        "Good start! Keep going 💪",
+        "Halfway there! You're doing great 🌊",
+        "Almost at your goal! Push through 🔥",
+        "🎉 Goal reached! You're a hydration hero!"
+      ];
+      const idx = current === 0 ? 0 : current < goal * 0.25 ? 1 : current < goal * 0.5 ? 2 : current < goal ? 3 : 4;
+      document.getElementById("message").textContent = msgs[idx];
+    }
+
+    function startReminder() {
+      if (reminderTimer) clearInterval(reminderTimer);
+      const minutes = parseInt(document.getElementById("reminderInterval").value);
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          document.getElementById("reminderStatus").textContent = `✅ Reminder active every ${minutes} min`;
+          reminderTimer = setInterval(() => {
+            new Notification("💧 HydroAlert", {
+              body: "Time to drink a glass of water! Stay hydrated 🌊",
+              icon: "https://cdn-icons-png.flaticon.com/512/824/824239.png"
+            });
+          }, minutes * 60 * 1000);
+        } else {
+          document.getElementById("reminderStatus").textContent = "❌ Allow notifications in browser settings";
+          document.getElementById("reminderStatus").style.color = "#ff6b6b";
+        }
+      });
+    }
+
+    function stopReminder() {
+      if (reminderTimer) {
+        clearInterval(reminderTimer);
+        reminderTimer = null;
+        document.getElementById("reminderStatus").textContent = "🛑 Reminder stopped.";
